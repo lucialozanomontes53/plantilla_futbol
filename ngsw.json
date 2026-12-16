@@ -1,0 +1,100 @@
+{
+  "configVersion": 1,
+  "timestamp": 1797420902005,
+  "appData": {
+    "description": "Unión Partidos"
+  },
+  "index": "./index.html",
+  "assetGroups": [
+    {
+      "name": "app",
+      "installMode": "prefetch",
+      "updateMode": "prefetch",
+      "cacheQueryOptions": {
+        "ignoreVary": true
+      },
+      "urls": [
+        "./chunk-B_FLcnsT.js",
+        "./chunk-BlCXHoMn.js",
+        "./chunk-CAWe8tGZ.js",
+        "./chunk-CMrMnpMs.js",
+        "./chunk-DEU-Wxu0.js",
+        "./chunk-DoMewdlO.js",
+        "./chunk-DsMppumb.js",
+        "./chunk-jKKTgDvQ.js",
+        "./chunk-riAHssSP.js",
+        "./favicon.ico",
+        "./index.html",
+        "./main-FCFM3L63.js",
+        "./manifest.webmanifest",
+        "./styles-DS4CTPNT.css"
+      ],
+      "patterns": []
+    },
+    {
+      "name": "assets",
+      "installMode": "lazy",
+      "updateMode": "prefetch",
+      "cacheQueryOptions": {
+        "ignoreVary": true
+      },
+      "urls": [
+        "./icons/apple-touch-icon.png",
+        "./icons/icon-128x128.png",
+        "./icons/icon-144x144.png",
+        "./icons/icon-152x152.png",
+        "./icons/icon-192x192.png",
+        "./icons/icon-384x384.png",
+        "./icons/icon-512x512.png",
+        "./icons/icon-72x72.png",
+        "./icons/icon-96x96.png"
+      ],
+      "patterns": []
+    }
+  ],
+  "dataGroups": [],
+  "hashTable": {
+    "./chunk-B_FLcnsT.js": "75994d71845d3f54ea8240ac37d4ecca857181f7",
+    "./chunk-BlCXHoMn.js": "8bf1deb9fd646048e63139c5626bf757c0543f55",
+    "./chunk-CAWe8tGZ.js": "ef7468d807f52c40f0d8a7002a6dd025b566191d",
+    "./chunk-CMrMnpMs.js": "de44ef0b9322d15101afd21f88d83ba9b285721f",
+    "./chunk-DEU-Wxu0.js": "2836bfb941d306867600303268e844e0078558fb",
+    "./chunk-DoMewdlO.js": "a75b4e9155872fa80be2ab54173a862ebfe891c0",
+    "./chunk-DsMppumb.js": "9aa7b810a64621251705e911826927c37a7bf915",
+    "./chunk-jKKTgDvQ.js": "9cb3306eed6dcde46a1f0d487b79960a147a068a",
+    "./chunk-riAHssSP.js": "6f5312854a262cb298862536dccdca8b4b83914f",
+    "./favicon.ico": "973a2cc38b1906b2ccd17340e14d644aa17e5b70",
+    "./icons/apple-touch-icon.png": "346c3be13b6de3fc2704bb9cdf7d6fd88defc0e9",
+    "./icons/icon-128x128.png": "e168fc7b8bf1ba717120ff5000a54dfb12c80176",
+    "./icons/icon-144x144.png": "7277e4604b962e644412642def0e456e64413147",
+    "./icons/icon-152x152.png": "754ff312d40b7b72faeebe7458568defbe209761",
+    "./icons/icon-192x192.png": "5a82b387b7fcf75a0cb25262de5442b06d838adc",
+    "./icons/icon-384x384.png": "53a490859f7d256ed40833eda3720f22e098591b",
+    "./icons/icon-512x512.png": "2a0b35c2be18f63e0ca3231e1aab395fb30091d0",
+    "./icons/icon-72x72.png": "74a086b984a252a9ec48a9ba7a66f569e7a6b4a0",
+    "./icons/icon-96x96.png": "3ed52247f8c6c1fcff0b60b0d1636796908676b2",
+    "./index.html": "ef383ec70c95fa8b433f751fd8133a8c4d8681eb",
+    "./main-FCFM3L63.js": "14b2e3d7a18289be3245edb9d653455fccabadef",
+    "./manifest.webmanifest": "2ea83174bd4d16122f54485d9ad10175dd81a524",
+    "./styles-DS4CTPNT.css": "c38ffb657dde41fc3cc20c59f50538341a4a2bc4"
+  },
+  "navigationUrls": [
+    {
+      "positive": true,
+      "regex": "^\\/.*$"
+    },
+    {
+      "positive": false,
+      "regex": "^\\/(?:.+\\/)?[^/]*\\.[^/]*$"
+    },
+    {
+      "positive": false,
+      "regex": "^\\/(?:.+\\/)?[^/]*__[^/]*$"
+    },
+    {
+      "positive": false,
+      "regex": "^\\/(?:.+\\/)?[^/]*__[^/]*\\/.*$"
+    }
+  ],
+  "navigationRequestStrategy": "performance"
+}
