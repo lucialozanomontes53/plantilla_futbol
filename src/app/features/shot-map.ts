@@ -29,12 +29,6 @@ type PeriodFilter = 0 | 1 | 2;
           </button>
         }
       </div>
-      <select (change)="player.set($any($event.target).value)" aria-label="Jugador que chuta">
-          <option value="" [selected]="!player()">Elegir al marcar el punto</option>
-          @for (p of homeOptions(); track p.name) {
-            <option [value]="p.name" [selected]="p.name === player()">{{ p.num }} - {{ p.name }}{{ p.onCourt ? ' · en pista' : '' }}</option>
-          }
-        </select>
     </div>
 
     <p class="hint muted">Toca la pista en el punto desde donde se ha chutado.</p>
@@ -138,7 +132,6 @@ export class ShotMap {
   ];
 
   protected readonly result = signal<ShotResult>('puerta');
-  protected readonly player = signal('');
   protected readonly periodFilter = signal<PeriodFilter>(0);
 
   /** Convocados, primero los que están en pista. */
@@ -181,16 +174,13 @@ export class ShotMap {
     const pos = this.toCourt(ev);
     if (!pos) return;
     const result = this.result();
-    let who = this.player();
-    if (!who) {
-      const opts = this.homeOptions();
-      const onCourt = opts.filter((p) => p.onCourt);
-      const pick = await this.dialog.choose('¿Quién ha chutado?', (onCourt.length ? onCourt : opts).map((p) => ({
-        value: p.name, label: `#${p.num} ${p.name}`, tone: 'neutral' as const,
-      })), onCourt.length ? 'Jugadores en pista' : undefined);
-      if (!pick) return;
-      who = pick;
-    }
+    // Se pregunta quién ha chutado, mostrando primero a los que están en pista.
+    const opts = this.homeOptions();
+    const onCourt = opts.filter((p) => p.onCourt);
+    const who = await this.dialog.choose('¿Quién ha chutado?', (onCourt.length ? onCourt : opts).map((p) => ({
+      value: p.name, label: `#${p.num} ${p.name}`, tone: 'neutral' as const,
+    })), onCourt.length ? 'Jugadores en pista' : undefined);
+    if (!who) return;
 
     this.store.addShot('home', who, result, pos.x, pos.y);
     navigator.vibrate?.(15);
