@@ -1,7 +1,7 @@
 import { DestroyRef, Injectable, computed, effect, inject, signal } from '@angular/core';
 import { EV, FOULS_LIMIT, HOME_NAME, STORAGE_KEY, TOTAL_PERIOD_SECONDS } from './constants';
 import * as L from './match-logic';
-import { HomePlayer, MatchInfo, MatchState, Period, StatName, TacticalSide, TeamSide } from './models';
+import { HomePlayer, MatchInfo, MatchState, Period, ShotResult, StatName, TacticalSide, TeamSide } from './models';
 
 /**
  * Estado global del partido basado en signals.
@@ -42,6 +42,7 @@ export class MatchStore {
   readonly timeouts = computed(() => this._state().timeouts);
   readonly roster = computed(() => this._state().home);
   readonly teamsList = computed(() => this._state().teamsList);
+  readonly shots = computed(() => this._state().shots);
   readonly convCount = computed(() => this._state().home.filter((p) => p.conv).length);
 
   /** Convocados con su índice real, primero los que están en pista. */
@@ -195,6 +196,15 @@ export class MatchStore {
 
   registerTactical(side: TacticalSide, finishingType: string, origin: string, player: string): void {
     this.update((s) => L.addTacticalAction(s, side, finishingType, origin, player));
+  }
+
+  // ---- Tiros ----
+  addShot(team: TeamSide, player: string, result: ShotResult, x: number, y: number): void {
+    this.update((s) => L.addShot(s, team, player, result, x, y));
+  }
+
+  removeShot(id: number): void {
+    this.update((s) => L.removeShot(s, id));
   }
 
   // ---- Jugadores ----

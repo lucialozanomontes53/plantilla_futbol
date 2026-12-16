@@ -4,7 +4,11 @@ import { Capacitor } from '@capacitor/core';
 import { Directory, Filesystem } from '@capacitor/filesystem';
 import { Share } from '@capacitor/share';
 import { EV, HOME_NAME } from './constants';
-import { countEvents, fileSafe, rivalName, scoreLine, totalStat } from './match-logic';
+import { countEvents, fileSafe, rivalName, scoreLine, shotDistance, totalStat } from './match-logic';
+import { COURT_LINES, COURT_SPOTS, GOAL, OWN_GOAL, Pt, toLandscape } from './court';
+import { COURT, SHOT_RESULTS } from './constants';
+import type { jsPDF as JsPDF } from 'jspdf';
+import { Shot } from './models';
 import { MatchState } from './models';
 
 /**
@@ -50,6 +54,13 @@ export class ExportService {
           side === 'own' ? HOME_NAME : rival, `${a.period}ª Parte`, a.time, a.finishingType, a.origin, a.player,
         ]),
       ),
+      [],
+      ['MAPA DE TIROS (x = ancho 0-20 m desde la izquierda, y = distancia a la línea de gol)'],
+      ['Equipo', 'Periodo', 'Tiempo', 'Jugador', 'Resultado', 'x (m)', 'y (m)', 'Distancia (m)'],
+      ...s.shots.filter((sh) => sh.team === 'home').map((sh): Row => [
+        HOME_NAME, `${sh.period}ª Parte`, sh.time, sh.player,
+        shotLabel(sh.result), sh.x, sh.y, shotDistance(sh),
+      ]),
     ];
     const blob = await writeExcelFile(rows, {
       sheet: 'Resumen Partido',
@@ -124,6 +135,21 @@ export class ExportService {
       });
     }
 
+    const ownShots = s.shots.filter((x) => x.team === 'home');
+    if (ownShots.length) {
+      doc.addPage();
+      doc.setFont('helvetica', 'bold').setFontSize(14).setTextColor(...blue).text('Mapa de tiros · Union Santa Coloma', 105, 16, { align: 'center' });
+      drawShotMap(doc, 12, 28, 186, ownShots);
+      // Leyenda
+      let lx = 80;
+      doc.setFont('helvetica', 'normal').setFontSize(9).setTextColor(15, 23, 42);
+      for (const r of SHOT_RESULTS) {
+        drawMarker(doc, r.value, lx, 132, 1.6);
+        doc.text(r.label, lx + 3, 133.2);
+        lx += 32;
+      }
+    }
+
     await this.deliver(doc.output('blob'), `Union_Santa_Coloma_${fileSafe(rival)}_Informe.pdf`);
   }
 
@@ -166,4 +192,37 @@ function blobToBase64(blob: Blob): Promise<string> {
     reader.onerror = () => reject(reader.error);
     reader.readAsDataURL(blob);
   });
+}
+
+const shotLabel = (r: Shot['result']): string => SHOT_RESULTS.find((x) => x.value === r)?.label ?? r;
+
+/** Marcador de un tiro en el PDF (mismos símbolos que en la app). */
+function drawMarker(doc: JsPDF, result: Shot['result'], x: number, y: number, r: number): void {
+  doc.setLineWidth(0.4);
+  if (result === 'gol') {
+    doc.setFillColor(16, 185, 129).setDrawColor(255, 255, 255).circle(x, y, r, 'FD');
+  } else {
+    doc.setFillColor(255, 255, 255).setDrawColor(29, 78, 216).setLineWidth(0.6).circle(x, y, r * 0.9, 'FD');
+  }
+}
+
+/** Dibuja la pista completa en horizontal (portería atacada a la derecha) con los tiros. */
+function drawShotMap(doc: JsPDF, x0: number, y0: number, width: number, shots: Shot[]): void {
+  const k = width / COURT.length;
+  const P = (pt: Pt): [number, number] => { const [X, Y] = toLandscape(pt); return [x0 + X * k, y0 + 6 + Y * k]; };
+  const goals = shots.filter((s) => s.result === 'gol').length;
+  doc.setFont('helvetica', 'normal').setFontSize(10).setTextColor(100, 116, 139);
+  doc.text(`${shots.length} tiros · ${goals} goles`, x0 + width / 2, y0, { align: 'center' });
+  doc.setFillColor(232, 240, 233).rect(x0, y0 + 6, width, COURT.width * k, 'F');
+  doc.setDrawColor(148, 163, 184).setLineWidth(0.3);
+  for (const line of [...COURT_LINES, GOAL, OWN_GOAL]) {
+    for (let i = 1; i < line.length; i++) {
+      const [ax, ay] = P(line[i - 1]);
+      const [bx, by] = P(line[i]);
+      doc.line(ax, ay, bx, by);
+    }
+  }
+  doc.setFillColor(148, 163, 184);
+  for (const sp of COURT_SPOTS) { const [sx, sy] = P(sp); doc.circle(sx, sy, 0.4, 'F'); }
+  for (const sh of shots) { const [sx, sy] = P([sh.x, sh.y]); drawMarker(doc, sh.result, sx, sy, 1.8); }
 }

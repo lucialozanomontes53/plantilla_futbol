@@ -4,6 +4,7 @@ import { DialogService } from './core/dialog.service';
 import { TopBar } from './features/top-bar';
 import { MatchPanel, MatchTab } from './features/match-panel';
 import { Scoreboard } from './features/scoreboard';
+import { ShotMap } from './features/shot-map';
 import { LivePanel } from './features/live-panel';
 import { RosterEditor } from './features/roster-editor';
 import { SummaryCard } from './features/summary-card';
@@ -13,7 +14,7 @@ import { PwaService } from './core/pwa.service';
 @Component({
   selector: 'app-root',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [TopBar, MatchPanel, Scoreboard, LivePanel, RosterEditor, SummaryCard, DialogHost],
+  imports: [TopBar, MatchPanel, Scoreboard, ShotMap, LivePanel, RosterEditor, SummaryCard, DialogHost],
   template: `
     @if (pwa.updateReady() && !store.running()) {
       <div class="update">
@@ -25,6 +26,7 @@ import { PwaService } from './core/pwa.service';
     <main>
       <app-match-panel class="card" [(tab)]="tab" (summary)="scrollTo('app-summary-card')" />
       <app-scoreboard class="card" />
+      <app-shot-map class="card" />
       <app-live-panel class="card" />
       <app-roster-editor class="card" />
       <app-summary-card class="card" />
