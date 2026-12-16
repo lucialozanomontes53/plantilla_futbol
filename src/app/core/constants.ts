@@ -60,3 +60,13 @@ export const ORIGIN_OPTIONS = [
   { value: '10 metros', label: '10 Metros' },
   { value: 'Penalti', label: 'Penalti' },
 ] as const;
+
+export const SHOT_RESULTS = [
+  { value: 'gol', label: 'Gol' },
+  { value: 'puerta', label: 'A puerta' },
+  { value: 'fuera', label: 'Fuera' },
+  { value: 'bloqueado', label: 'Bloqueado' },
+] as const;
+
+/** Medidas (m) de la pista de fútbol sala que se dibuja: media pista + 4 m. */
+export const COURT = { width: 20, length: 24, half: 20, goal: 3, area: 6 } as const;

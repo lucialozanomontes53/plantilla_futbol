@@ -4,9 +4,10 @@ import {
   DEFAULT_TEAMS, EV, HOME_NAME, INITIAL_HOME, TOTAL_PERIOD_SECONDS,
 } from './constants';
 import {
-  HomePlayer, MatchEvent, MatchInfo, MatchState, Period, StatName,
+  HomePlayer, MatchEvent, MatchInfo, MatchState, Period, Shot, ShotResult, StatName,
   TacticalAction, TacticalSide, TeamSide,
 } from './models';
+import { COURT } from './constants';
 
 export function formatTime(totalSeconds: number): string {
   const s = Math.max(0, Math.floor(totalSeconds));
@@ -47,6 +48,7 @@ export function createInitialState(): MatchState {
     home: INITIAL_HOME.map(([name, pos, num]) => blankPlayer(name, pos, num)),
     events: [],
     tacticalActions: { own: [], rival: [] },
+    shots: [],
   };
 }
 
@@ -120,6 +122,7 @@ export function normalizeState(raw: unknown): MatchState {
       own: Array.isArray(ta?.own) ? ta.own : [],
       rival: Array.isArray(ta?.rival) ? ta.rival : [],
     },
+    shots: Array.isArray(s.shots) ? (s.shots as Shot[]) : [],
   };
 }
 
@@ -235,3 +238,30 @@ export function scoreLine(s: MatchState): string {
 }
 
 export const fileSafe = (txt: string): string => txt.replace(/\s+/g, '_').replace(/[\\/:*?"<>|]/g, '');
+
+const round1 = (n: number) => Math.round(n * 10) / 10;
+
+/** Registra un tiro. Si es gol, también suma el gol al marcador (como las acciones tácticas). */
+export function addShot(s: MatchState, team: TeamSide, player: string, result: ShotResult, x: number, y: number): MatchState {
+  const shot: Shot = {
+    id: (s.shots.at(-1)?.id ?? 0) + 1,
+    team, player, result,
+    x: round1(Math.min(COURT.width, Math.max(0, x))),
+    y: round1(Math.min(COURT.length, Math.max(0, y))),
+    period: s.timer.period,
+    time: formatTime(s.timer.secondsLeft),
+  };
+  const next: MatchState = { ...s, shots: [...s.shots, shot] };
+  return result === 'gol' ? addEvent(next, team, player, EV.goal) : next;
+}
+
+/** Borra un tiro; si era gol, quita también el último gol de ese jugador. */
+export function removeShot(s: MatchState, id: number): MatchState {
+  const shot = s.shots.find((x) => x.id === id);
+  if (!shot) return s;
+  const next: MatchState = { ...s, shots: s.shots.filter((x) => x.id !== id) };
+  return shot.result === 'gol' ? removeLatestEvent(next, shot.team, shot.player, EV.goal) : next;
+}
+
+/** Distancia (m) del tiro al centro de la portería. */
+export const shotDistance = (sh: Pick<Shot, 'x' | 'y'>): number => round1(Math.hypot(sh.x - COURT.width / 2, sh.y));

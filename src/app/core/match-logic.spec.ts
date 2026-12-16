@@ -114,3 +114,28 @@ describe('match-logic', () => {
     expect(n.match.rival).toBe('');
   });
 });
+
+describe('mapa de tiros', () => {
+  it('un tiro con gol suma al marcador y al borrarlo se quita', () => {
+    let s = L.createInitialState();
+    s = L.addShot(s, 'home', 'Moha', 'gol', 10, 5);
+    s = L.addShot(s, 'away', 'Rival', 'fuera', 3, 12);
+    expect(s.shots).toHaveLength(2);
+    expect(L.countEvents(s, 'home', EV.goal)).toBe(1);
+    expect(L.countEvents(s, 'away', EV.goal)).toBe(0);
+    s = L.removeShot(s, s.shots[0].id);
+    expect(s.shots).toHaveLength(1);
+    expect(L.countEvents(s, 'home', EV.goal)).toBe(0);
+  });
+
+  it('limita la posición a la pista y calcula la distancia', () => {
+    const s = L.addShot(L.createInitialState(), 'home', 'Gael', 'puerta', -3, 40);
+    expect(s.shots[0]).toMatchObject({ x: 0, y: 24 });
+    expect(L.shotDistance({ x: 10, y: 6 })).toBe(6);
+  });
+
+  it('nuevo partido borra los tiros', () => {
+    const s = L.addShot(L.createInitialState(), 'home', 'Gael', 'fuera', 5, 5);
+    expect(L.createNextMatchState(s).shots).toHaveLength(0);
+  });
+});

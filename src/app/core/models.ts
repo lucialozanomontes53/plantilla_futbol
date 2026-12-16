@@ -60,6 +60,23 @@ export interface TacticalAction {
   player: string;
 }
 
+export type ShotResult = 'gol' | 'puerta' | 'fuera' | 'bloqueado';
+
+/**
+ * Tiro a portería. La posición se guarda en metros sobre la media pista atacada:
+ * x = 0..20 (ancho, de izquierda a derecha mirando a la portería), y = 0..24 (distancia a la línea de gol).
+ */
+export interface Shot {
+  id: number;
+  team: TeamSide;
+  player: string;
+  result: ShotResult;
+  x: number;
+  y: number;
+  period: Period;
+  time: string;
+}
+
 export interface MatchState {
   match: MatchInfo;
   timer: TimerState;
@@ -68,4 +85,5 @@ export interface MatchState {
   home: HomePlayer[];
   events: MatchEvent[];
   tacticalActions: Record<TacticalSide, TacticalAction[]>;
+  shots: Shot[];
 }
