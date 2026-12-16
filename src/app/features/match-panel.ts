@@ -104,7 +104,8 @@ const emptyDraft = (): TacticalDraft => ({ finishing: '', origin: '', player: ''
     .tabs button { white-space: nowrap; background: transparent; color: var(--muted); }
     .tabs button.active { background: var(--text); color: #fff; }
     .tabs .summary { margin-left: auto; color: var(--blue); }
-    .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    .grid2 { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 12px; }
+    .grid2 > label { min-width: 0; }
     .span2 { grid-column: span 2; }
     .grid3 { display: grid; grid-template-columns: 1fr; gap: 12px; }
     .inline { display: flex; gap: 6px; }
