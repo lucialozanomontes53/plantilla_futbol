@@ -1,0 +1,24 @@
+# Compila un APK de prueba en GitHub (sin necesidad de Android Studio).
+# Pestaña "Actions" → "Android APK" → "Run workflow" → descarga el artefacto.
+name: Android APK
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 24, cache: npm }
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: 21 }
+      - run: npm ci
+      - run: npm test
+      - run: npx ng build && npx cap sync android
+      - run: cd android && ./gradlew assembleDebug
+      - uses: actions/upload-artifact@v4
+        with:
+          name: union-partidos-debug-apk
+          path: android/app/build/outputs/apk/debug/app-debug.apk

@@ -1,0 +1,1330 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Union Santa Coloma · Control Táctico y de Partido</title>
+<style>
+:root{--bg:#f1f5f9;--card:#ffffff;--text:#0f172a;--muted:#64748b;--line:#e2e8f0;--green:#10b981;--red:#ef4444;--blue:#1d4ed8;--yellow:#facc15;--dark:#0f172a}
+*{box-sizing:border-box; -webkit-tap-highlight-color: transparent;} 
+body{margin:0;background:var(--bg);font-family:system-ui,-apple-system,sans-serif;color:var(--text);font-size:14px;padding-bottom:30px}
+
+.sticky-top-container {
+  position: sticky;
+  top: 0;
+  z-index: 100;
+  background: var(--dark);
+  box-shadow: 0 4px 10px rgba(0,0,0,0.15);
+}
+header{color:white;padding:8px 12px;}
+header .top{max-width:1200px;margin:auto;display:flex;gap:10px;align-items:center;justify-content:space-between}
+h1,h2,h3{margin:0 0 6px}
+.wrap{max-width:1200px;margin:8px auto;padding:0 6px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:10px;margin-bottom:10px;box-shadow:0 1px 3px rgba(0,0,0,0.05)}
+.grid{display:grid;grid-template-columns:1fr;gap:10px}
+@media(min-width: 768px){.grid{grid-template-columns:2fr 1.2fr;}}
+
+.fields{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+@media(min-width: 768px){.fields{grid-template-columns:repeat(5,1fr);}}
+
+label{font-size:10px;font-weight:700;color:var(--muted);text-transform:uppercase}
+input,select{width:100%;padding:8px;border:1px solid var(--line);border-radius:6px;margin-top:2px;background:#fff;font-size:14px}
+
+button{border:0;border-radius:6px;padding:8px 12px;font-weight:700;cursor:pointer;background:#e2e8f0;color:var(--text);font-size:13px;transition:all .15s ease}
+button:active{transform:scale(0.96)}
+.primary{background:var(--blue);color:#fff}.danger{background:#fee2e2;color:#b91c1c}.success{background:#dcfce7;color:#15803d}.warning{background:#fef9c3;color:#a16207}
+
+.actions{display:flex;gap:6px;flex-wrap:wrap}
+
+.timer-card{
+  background:var(--dark);
+  color:white;
+  padding:10px 16px;
+  border-top:1px solid rgba(255,255,255,0.1);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+@media(min-width: 768px){
+  .timer-card{padding:12px 20px;}
+}
+.timer-row-top { display: flex; align-items: center; justify-content: space-between; width: 100%; gap: 12px;}
+.timer-display{font-size:32px;font-weight:900;font-family:monospace;color:#38bdf8;line-height:1; cursor:pointer; padding: 2px 6px; border-radius: 4px; transition: background 0.2s;}
+.timer-display:hover { background: rgba(56, 189, 248, 0.15); }
+
+.sticky-score-badge {
+  background: #1e293b;
+  border: 2px solid #38bdf8;
+  border-radius: 8px;
+  padding: 6px 16px;
+  font-weight: 900;
+  font-size: 28px;
+  color: #facc15;
+  letter-spacing: 2px;
+  box-shadow: 0 0 12px rgba(56, 189, 248, 0.4);
+  white-space: nowrap;
+}
+@media(min-width: 768px) {
+  .sticky-score-badge { font-size: 36px; padding: 8px 22px; border-width: 3px; }
+}
+
+.fouls-container {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.fouls-title-label {
+  font-size: 10px;
+  font-weight: 900;
+  color: #94a3b8;
+  letter-spacing: 0.5px;
+  text-transform: uppercase;
+}
+.foul-badge {
+  background: #334155;
+  color: #f8fafc;
+  padding: 6px 10px;
+  border-radius: 6px;
+  font-size: 12px;
+  font-weight: 800;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  border: 1px solid #475569;
+}
+
+.timeouts-group {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+.timeout-btn {
+  background: #1e293b;
+  color: #38bdf8;
+  border: 1px dashed #38bdf8;
+  padding: 4px 6px;
+  font-size: 10px;
+  font-weight: 800;
+  border-radius: 6px;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  transition: all 0.2s;
+}
+.timeout-btn.used {
+  background: #334155;
+  color: #64748b;
+  border-color: #475569;
+  text-decoration: line-through;
+  cursor: not-allowed;
+}
+
+.roster-row-home {
+  display: grid;
+  grid-template-columns: 45px 1fr 90px 90px 36px;
+  gap: 4px;
+  align-items: center;
+  margin-bottom: 6px;
+  background: #f8fafc;
+  padding: 6px;
+  border-radius: 6px;
+  border: 1px solid var(--line);
+}
+
+.live-list-container {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.player-list-item {
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  padding: 8px 12px;
+  background: #fff;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+@media(min-width: 768px) {
+  .player-list-item {
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+  }
+}
+
+.player-list-item.on-court-gk { border-left: 5px solid var(--green); background: #dcfce7; }
+.player-list-item.on-court-field { border-left: 5px solid #0284c7; background: #e0f2fe; }
+
+.player-list-info {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.player-list-controls {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  width: 100%;
+  flex-wrap: wrap;
+}
+@media(min-width: 768px) {
+  .player-list-controls {
+    width: auto;
+    justify-content: flex-end;
+    gap: 12px;
+  }
+}
+
+.stat-btn-group { display: flex; gap: 3px; align-items: center; }
+.btn-stat { padding: 4px 6px; font-size: 11px; border-radius: 4px; }
+.stat-counter { 
+  font-weight: 800; 
+  font-size: 12px; 
+  min-width: 18px; 
+  text-align: center; 
+  cursor: pointer; 
+  padding: 2px 4px; 
+  border-radius: 4px; 
+  background: #f1f5f9;
+  border: 1px solid var(--line);
+  transition: background 0.15s;
+}
+.stat-counter:hover { background: #e2e8f0; color: var(--blue); }
+
+.log-box{max-height:150px;overflow-y:auto;background:#f8fafc;border:1px solid var(--line);border-radius:6px;padding:6px;font-size:11px}
+.log-item{padding:4px 6px;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:center}
+
+.notice{color:var(--muted);font-size:11px}
+.tabs{display:flex;gap:4px;margin-bottom:8px;overflow-x:auto;padding-bottom:4px}
+.tabbtn{white-space:nowrap;padding:6px 10px;font-size:12px}
+.tabbtn.active{background:var(--blue);color:#fff}
+.tabpane{display:none}.tabpane.active{display:block}
+.ref-grid{display:grid;grid-template-columns:1fr;gap:6px}
+@media(min-width: 600px){.ref-grid{grid-template-columns:repeat(3,1fr);}}
+
+.summary-box{border:1px solid var(--line);border-radius:6px;padding:8px;margin-top:6px;background:#f8fafc}
+.summary-title{font-weight:800;font-size:12px;margin-bottom:4px}
+
+.team-badge {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  background: linear-gradient(135deg, #1d4ed8 0%, #0f172a 100%);
+  color: #facc15;
+  border: 2px solid #facc15;
+  border-radius: 6px;
+  padding: 4px 8px;
+  font-weight: 900;
+  line-height: 1;
+  text-align: center;
+}
+.team-badge .title { font-size: 12px; letter-spacing: 0.5px; color: #fff; }
+.team-badge .sub { font-size: 8px; color: #facc15; margin-top: 1px; }
+
+@media(min-width: 768px) {
+  .team-badge { padding: 6px 12px; border-width: 3px; }
+  .team-badge .title { font-size: 14px; }
+  .team-badge .sub { font-size: 9px; }
+}
+
+.score-wrapper {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+  padding: 8px;
+}
+@media(min-width: 768px) {
+  .score-wrapper { gap: 24px; padding: 12px; }
+}
+</style>
+</head>
+<body>
+
+<div class="sticky-top-container">
+  <header>
+    <div class="top">
+      <div style="display:flex; align-items:center; gap:8px;">
+        <div class="team-badge">
+          <span class="title">U. SANTA COLOMA</span>
+          <span class="sub">CFS</span>
+        </div>
+        <div>
+          <strong style="font-size:13px">Union Santa Coloma</strong>
+          <div style="font-size:9px;opacity:.8">Control Táctico y de Partido</div>
+        </div>
+      </div>
+      <div style="display:flex; align-items:center; gap:8px;">
+        <button class="danger" style="padding:5px 8px; font-size:11px;" onclick="newMatch()">Nuevo</button>
+      </div>
+    </div>
+  </header>
+
+  <section class="timer-card">
+    <div class="timer-row-top">
+      <div style="display:flex; align-items:center; gap:10px; flex-wrap: wrap;">
+        <div>
+          <span style="font-size:9px;letter-spacing:1px;color:#94a3b8;font-weight:800;display:block;" id="periodDisplay">1ª PARTE</span>
+          <div class="timer-display" id="timer" onclick="adjustTimerPrompt()" title="Pulsa para ajustar el crono">20:00</div>
+        </div>
+        <div class="actions">
+          <button class="primary" id="btnStart" onclick="toggleTimer()">▶ / ⏸</button>
+          <button onclick="resetTimer()">🔄</button>
+          <button class="danger" onclick="switchPeriod()">⏭ <span id="nextPeriodText">2ª</span></button>
+          <button style="background:#0284c7; color:#fff;" onclick="jumpToTab('tactics')">♟️</button>
+          <button style="background:#334155; color:#38bdf8;" onclick="adjustTimerPrompt()" title="Ajustar tiempo manualmente">⏱️ Ajustar</button>
+        </div>
+      </div>
+
+      <div style="display: flex; align-items: center; gap: 12px; justify-content: flex-end;">
+        <div class="sticky-score-badge" id="stickyScore">0 — 0</div>
+        <button class="primary" id="btnStartRight" onclick="toggleTimer()" style="font-size: 15px; padding: 12px 20px; font-weight: 900; background: #2563eb; border: 2px solid #60a5fa; box-shadow: 0 0 12px rgba(59, 130, 246, 0.6); white-space: nowrap;">▶ / ⏸ Start/Stop</button>
+      </div>
+    </div>
+
+    <div style="display:flex; align-items:center; justify-content:space-between; width:100%; border-top:1px solid rgba(255,255,255,0.1); padding-top:8px; flex-wrap:wrap; gap:8px;">
+      <div class="fouls-container">
+        <span class="fouls-title-label">Faltas:</span>
+        <div class="foul-badge" id="homeFoulsBadge">
+          <span>U. S. COLOMA:</span>
+          <span id="homeFoulsCount">0</span>
+        </div>
+        <div class="foul-badge" id="rivalFoulsBadge">
+          <span id="rivalFoulsLabel">RIVAL:</span>
+          <span id="rivalFoulsCount">0</span>
+        </div>
+      </div>
+
+      <div style="display:flex; align-items:center; gap:12px; flex-wrap:wrap;">
+        <div style="display:flex; align-items:center; gap:4px;">
+          <span class="fouls-title-label">T.M. U.S.C.:</span>
+          <div class="timeouts-group">
+            <button type="button" id="btnTimeoutHome1" class="timeout-btn" onclick="toggleTimeout('home', 1)">1ªP</button>
+            <button type="button" id="btnTimeoutHome2" class="timeout-btn" onclick="toggleTimeout('home', 2)">2ªP</button>
+          </div>
+        </div>
+        <div style="display:flex; align-items:center; gap:4px;">
+          <span class="fouls-title-label" id="rivalTmLabel">T.M. Rival:</span>
+          <div class="timeouts-group">
+            <button type="button" id="btnTimeoutRival1" class="timeout-btn" onclick="toggleTimeout('rival', 1)">1ªP</button>
+            <button type="button" id="btnTimeoutRival2" class="timeout-btn" onclick="toggleTimeout('rival', 2)">2ªP</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+</div>
+
+<main class="wrap">
+  <section class="card">
+    <div class="tabs">
+      <button class="tabbtn active" id="tabBtn-matchData" onclick="showTab('matchData',this)">Datos</button>
+      <button class="tabbtn" id="tabBtn-tactics" onclick="showTab('tactics',this)">♟️ Táctica</button>
+      <button class="tabbtn" id="tabBtn-officials" onclick="showTab('officials',this)">👨‍⚖️ Árbitros</button>
+      <button class="tabbtn primary" onclick="showFinalSummary()">📋 Resumen</button>
+    </div>
+
+    <div id="matchData" class="tabpane active">
+      <div class="fields" style="grid-template-columns: 1fr 1fr;">
+        <label>Jornada / Tipo
+          <select id="jornada">
+            <option value="Liga">Partido de Liga</option>
+            <option value="Amistoso">Partido Amistoso</option>
+            <option value="Copa">Copa</option>
+          </select>
+        </label>
+        <label>Rival
+          <div style="display:flex; gap:4px; margin-top:2px;">
+            <select id="rival" style="flex:1;">
+              <option value="">Selecciona...</option>
+            </select>
+            <button type="button" class="success" style="padding:4px 8px; font-size:12px;" onclick="addNewRivalPrompt()" title="Añadir rival">+</button>
+          </div>
+        </label>
+        <label>Fecha<input id="fecha" type="date"></label>
+        <label>Hora<input id="hora" type="time"></label>
+        <label style="grid-column: span 2;">Lugar
+          <select id="lugar">
+            <option value="Casa">Casa</option>
+            <option value="Fuera">Fuera</option>
+          </select>
+        </label>
+      </div>
+    </div>
+
+    <div id="tactics" class="tabpane">
+      <div class="grid">
+        <div class="card" style="margin:0">
+          <h3>♟️ Táctica Propia</h3>
+          <div class="fields" style="grid-template-columns:1fr;">
+            <label>Finalización
+              <select id="own-finishing-type">
+                <option value="">Seleccione...</option>
+                <option value="Gol">Gol</option>
+                <option value="Ocasion de Gol">Ocasión de Gol</option>
+              </select>
+            </label>
+            <label>Origen
+              <select id="own-action-origin">
+                <option value="">Seleccione...</option>
+                <option value="Incorporacion del Portero">Incorporación Portero</option>
+                <option value="Ataque Rapido desde Portero">Ataque Rápido Portero</option>
+                <option value="Ataque Rapido tras Robo">Ataque Rápido Robo</option>
+                <option value="Robo en Pista Contraria">Robo Pista Contraria</option>
+                <option value="Ataque Posicional">Ataque Posicional</option>
+                <option value="Corner">Córner</option>
+                <option value="Banda">Banda</option>
+                <option value="Falta">Falta</option>
+                <option value="10 metros">10 Metros</option>
+                <option value="Penalti">Penalti</option>
+              </select>
+            </label>
+            <label>Jugador
+              <select id="own-player-finishes">
+                <option value="">Seleccione...</option>
+              </select>
+            </label>
+            <button class="primary" style="margin-top:4px" onclick="registerTacticalAction('own')">Registrar Propia</button>
+          </div>
+        </div>
+
+        <div class="card" style="margin:0">
+          <h3>♟️ Táctica Rival</h3>
+          <div class="fields" style="grid-template-columns:1fr;">
+            <label>Finalización
+              <select id="rival-finishing-type">
+                <option value="">Seleccione...</option>
+                <option value="Gol">Gol</option>
+                <option value="Ocasion de Gol">Ocasión de Gol</option>
+              </select>
+            </label>
+            <label>Origen
+              <select id="rival-action-origin">
+                <option value="">Seleccione...</option>
+                <option value="Incorpracion del Portero">Incorporación Portero</option>
+                <option value="Ataque Rapido desde Portero">Ataque Rápido Portero</option>
+                <option value="Ataque Rapido tras Robo">Ataque Rápido Robo</option>
+                <option value="Robo en Pista Contraria">Robo Pista Contraria</option>
+                <option value="Ataque Posicional">Ataque Posicional</option>
+                <option value="Corner">Córner</option>
+                <option value="Banda">Banda</option>
+                <option value="Falta">Falta</option>
+                <option value="10 metros">10 Metros</option>
+                <option value="Penalti">Penalti</option>
+              </select>
+            </label>
+            <label>Quién finaliza
+              <select id="rival-player-finishes">
+                <option value="">Seleccione...</option>
+              </select>
+            </label>
+            <button class="danger" style="margin-top:4px" onclick="registerTacticalAction('rival')">Registrar Rival</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div id="officials" class="tabpane">
+      <div class="ref-grid">
+        <label>Árbitro 1<input id="arbitro1" placeholder="Árbitro 1"></label>
+        <label>Árbitro 2<input id="arbitro2" placeholder="Árbitro 2"></label>
+        <label>Mesa<input id="mesa" placeholder="Mesa"></label>
+      </div>
+    </div>
+  </section>
+
+  <section class="card" style="background: linear-gradient(135deg, #f8fafc 0%, #e2e8f0 100%); border: 2px solid #cbd5e1;">
+    <div style="font-size: 11px; font-weight: 800; text-transform: uppercase; color: var(--muted); margin-bottom: 6px; text-align: center; letter-spacing: 1px;">Marcador en Directo</div>
+    <div class="score score-wrapper" id="mainScoreContainer"></div>
+  </section>
+
+  <section class="card">
+    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px; flex-wrap:wrap; gap:8px;">
+      <h2 style="margin:0;">Gestión en Vivo (Listas)</h2>
+      <button class="primary" style="padding:6px 12px; font-size:12px;" onclick="addNewPlayerPrompt()">+ Añadir Jugador</button>
+    </div>
+
+    <div style="margin-bottom:14px; border-bottom:1px solid var(--line); padding-bottom:10px;">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+        <h3 style="color:var(--blue); font-size:14px; margin:0;">🛡️ Union Santa Coloma (Jugadores)</h3>
+        <button style="padding:3px 8px; font-size:11px;" onclick="clearCourtHome()">Banquillo a Todos</button>
+      </div>
+
+      <div style="background:#eff6ff; border:1px solid #bfdbfe; border-radius:6px; padding:8px 10px; margin-bottom:10px; display:flex; flex-direction:column; gap:6px;">
+        <div style="font-size:11px; font-weight:800; color:#1e40af; text-transform:uppercase;">Registrar Falta / Incidencia Union Santa Coloma:</div>
+        <div style="display:flex; gap:6px; flex-wrap:wrap;">
+          <button style="padding:6px 10px; font-size:12px; background:#e2e8f0;" onclick="addEvent('home', 'Union Santa Coloma', '🟨 Falta')">+🟨 Falta U.S.C.</button>
+          <button class="danger" style="padding:6px 10px; font-size:12px;" onclick="removeLatestEvent('home', 'Union Santa Coloma', '🟨 Falta')">-Falta</button>
+        </div>
+      </div>
+
+      <div class="live-list-container" id="homeLiveList"></div>
+    </div>
+
+    <div>
+      <h3 id="rivalPanelTitle" style="color:var(--red); font-size:14px; margin-bottom:6px;">🔴 Rival</h3>
+      
+      <div style="background:#fff5f5; border:1px solid #fca5a5; border-radius:6px; padding:10px; margin-bottom:10px; display:flex; flex-direction:column; gap:8px;">
+        <div style="font-size:11px; font-weight:800; color:#b91c1c; text-transform:uppercase;">Registrar Incidencia Rápida Rival:</div>
+        <div style="display:flex; gap:6px; flex-wrap:wrap;">
+          <button class="primary" style="padding:6px 12px; font-size:12px;" onclick="addEvent('away', currentRivalName(), '⚽ Gol')">+⚽ Gol Rival</button>
+          <button class="danger" style="padding:6px 10px; font-size:12px;" onclick="removeLatestEvent('away', currentRivalName(), '⚽ Gol')">-⚽ Gol</button>
+          <button style="padding:6px 10px; font-size:12px; background:#e2e8f0;" onclick="addEvent('away', currentRivalName(), '🟨 Falta')">+🟨 Falta</button>
+          <button class="danger" style="padding:6px 10px; font-size:12px;" onclick="removeLatestEvent('away', currentRivalName(), '🟨 Falta')">-Falta</button>
+          <button style="background:#facc15; padding:6px 10px; font-size:12px; font-weight:800;" onclick="registrarTarjetaRival('🟨 Tarjeta Amarilla')">🟨 Amarilla</button>
+          <button class="danger" style="padding:6px 10px; font-size:12px;" onclick="registrarTarjetaRival('🟥 Tarjeta Roja')">🟥 Roja</button>
+        </div>
+      </div>
+
+      <h4 style="margin-top:12px; margin-bottom:4px; font-size:12px;">📋 Incidencias del Partido</h4>
+      <div class="log-box" id="eventsLogBox"></div>
+    </div>
+  </section>
+
+  <section class="card">
+    <h2>Plantilla Union Santa Coloma</h2>
+    <div class="actions" style="margin-bottom:8px;">
+      <button class="success" style="padding:5px 8px; font-size:11px;" onclick="setAllHome(true)">Todos conv.</button>
+      <button class="danger" style="padding:5px 8px; font-size:11px;" onclick="setAllHome(false)">Ninguno</button>
+      <button class="primary" style="padding:5px 8px; font-size:11px;" onclick="addNewPlayerPrompt()">+ Refuerzo</button>
+      <span id="homeCount" class="notice" style="display:block; width:100%;"></span>
+    </div>
+    <div id="homeRosterEdit"></div>
+  </section>
+
+  <section class="card" id="finalSummaryCard">
+    <h2>Resumen final</h2>
+    <div id="summary" class="notice">Actualizando...</div>
+    <div class="actions summary-actions" style="margin-top:10px">
+      <button class="primary" onclick="showFinalSummary()">Actualizar</button>
+      <button class="success" onclick="finishMatchExcel()">Excel</button>
+      <button class="danger" onclick="finishMatchPDF()">PDF</button>
+    </div>
+  </section>
+</main>
+
+<script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+
+<script>
+const TOTAL_PERIOD_SECONDS = 20 * 60;
+
+const initialHome = [
+  ["Gael", "POR", "28"],
+  ["Lluis", "POR", "19"],
+  ["Moha", "ALA", "11"],
+  ["Dani", "ALA", "4"],
+  ["Ivan", "ALA", "6"],
+  ["Juanjo", "ALA", "16"],
+  ["Marc", "ALA", "7"],
+  ["Mario", "ALA", "5"],
+  ["Meneses", "ALA", "9"],
+  ["Rakib", "ALA", "10"],
+  ["Ruben", "ALA", "21"],
+  ["Erik Picas", "ALA", "23"]
+];
+
+const defaultTeams = [
+  "Vilomara", "Comptat d'Urgell", "Andorra", "Atletic la Seu", 
+  "Castelldefels Xbuyer", "Esparraguerra", "Montbui", "Alforja", 
+  "Sant Sadurní", "Mistral", "Barri Riera", "Eixample", 
+  "Lleida", "Vilatorrada", "Solsona"
+];
+
+const blankHome = () => ({
+  conv: true, starter: false, onCourt: false,
+  p1Seconds: 0, p2Seconds: 0,
+  recuperaciones: { 1: 0, 2: 0 },
+  perdidas: { 1: 0, 2: 0 }
+});
+
+let state = JSON.parse(localStorage.getItem("unionSantaColomaProV1")) || {
+  match: { jornada: "Liga", rival: "", fecha: "", hora: "", lugar: "Casa", arbitro1: "", arbitro2: "", mesa: "" },
+  timer: { secondsLeft: TOTAL_PERIOD_SECONDS, period: 1, running: false },
+  timeouts: { home: { 1: null, 2: null }, rival: { 1: null, 2: null } },
+  teamsList: [...defaultTeams],
+  home: initialHome.map(([name, pos, num]) => ({ name, pos, num, ...blankHome() })),
+  events: [],
+  tacticalActions: { own: [], rival: [] }
+};
+
+let timerInterval = null;
+
+function currentRivalName() {
+  return state.match.rival ? state.match.rival : "Rival";
+}
+
+function registrarTarjetaRival(tipoTarjeta) {
+    let dorsal = prompt(`Introduce el dorsal del jugador rival con ${tipoTarjeta}:`);
+    if (dorsal !== null && dorsal.trim() !== "") {
+        let jugadorRival = `${currentRivalName()} (Dorsal ${dorsal.trim()})`;
+        addEvent('away', jugadorRival, tipoTarjeta);
+    }
+}
+
+function normalizeState() {
+  if (!state.timer || state.timer.secondsLeft === undefined) {
+    state.timer = { secondsLeft: TOTAL_PERIOD_SECONDS, period: 1, running: false };
+  }
+  if (!state.timeouts || typeof state.timeouts.home === 'boolean') {
+    state.timeouts = { home: { 1: null, 2: null }, rival: { 1: null, 2: null } };
+  } else {
+    if (!state.timeouts.home) state.timeouts.home = { 1: null, 2: null };
+    if (!state.timeouts.rival) state.timeouts.rival = { 1: null, 2: null };
+  }
+
+  if (!state.teamsList || !Array.isArray(state.teamsList)) {
+    state.teamsList = [...defaultTeams];
+  }
+  if (!state.events) state.events = [];
+  if (!state.tacticalActions) state.tacticalActions = { own: [], rival: [] };
+  
+  if (!state.home || !Array.isArray(state.home) || state.home.length === 0) {
+    state.home = initialHome.map(([name, pos, num]) => ({ name, pos, num, ...blankHome() }));
+  }
+
+  state.home.forEach(p => {
+    Object.assign(p, {
+      name: p.name || "", pos: p.pos || "", num: p.num ?? "",
+      conv: p.conv !== undefined ? !!p.conv : true, starter: !!p.starter, onCourt: !!p.onCourt,
+      p1Seconds: p.p1Seconds || 0, p2Seconds: p.p2Seconds || 0,
+      recuperaciones: p.recuperaciones || { 1: 0, 2: 0 },
+      perdidas: p.perdidas || { 1: 0, 2: 0 }
+    });
+  });
+
+  state.match = Object.assign({ jornada: "Liga", rival: "", fecha: "", hora: "", lugar: "Casa", arbitro1: "", arbitro2: "", mesa: "" }, state.match || {});
+}
+
+function save() { localStorage.setItem("unionSantaColomaProV1", JSON.stringify(state)); }
+function esc(s) { return String(s ?? "").replace(/[&<>"']/g, m => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[m])); }
+
+function formatTime(s) {
+  const m = Math.floor(s / 60);
+  const sec = s % 60;
+  return `${String(m).padStart(2, '0')}:${String(sec).padStart(2, '0')}`;
+}
+
+function updateTimerDisplay() {
+  document.getElementById("timer").textContent = formatTime(state.timer.secondsLeft);
+  document.getElementById("periodDisplay").textContent = `${state.timer.period}ª PARTE`;
+  document.getElementById("nextPeriodText").textContent = state.timer.period === 1 ? "2ª" : "1ª";
+  
+  const btnStartText = state.timer.running ? "⏸" : "▶";
+  document.getElementById("btnStart").textContent = btnStartText;
+  document.getElementById("btnStartRight").textContent = state.timer.running ? "⏸ Stop" : "▶ Start";
+}
+
+function toggleTimer() {
+  state.timer.running = !state.timer.running;
+  if (state.timer.running) {
+    timerInterval = setInterval(() => {
+      if (state.timer.secondsLeft > 0) {
+        state.timer.secondsLeft--;
+        const key = state.timer.period === 1 ? 'p1Seconds' : 'p2Seconds';
+        state.home.forEach(p => { if (p.onCourt) p[key]++; });
+      } else {
+        state.timer.running = false;
+        clearInterval(timerInterval);
+        alert(`¡Final de la ${state.timer.period}ª Parte!`);
+      }
+      updateTimerDisplay();
+      save();
+    }, 1000);
+  } else {
+    clearInterval(timerInterval);
+  }
+  save();
+  updateTimerDisplay();
+}
+
+function resetTimer() {
+  state.timer.running = false;
+  clearInterval(timerInterval);
+  state.timer.secondsLeft = TOTAL_PERIOD_SECONDS;
+  save();
+  updateTimerDisplay();
+}
+
+function adjustTimerPrompt() {
+  const currentMin = Math.floor(state.timer.secondsLeft / 60);
+  const currentSec = state.timer.secondsLeft % 60;
+  const input = prompt(`Ajustar tiempo (${state.timer.period}ª Parte)\nIntroduce el tiempo restante en formato MM:SS:`, `${String(currentMin).padStart(2,'0')}:${String(currentSec).padStart(2,'0')}`);
+  if (!input) return;
+  
+  const parts = input.trim().split(':');
+  if (parts.length !== 2) {
+    alert("Formato incorrecto. Usa MM:SS");
+    return;
+  }
+  const m = parseInt(parts[0], 10);
+  const s = parseInt(parts[1], 10);
+  if (isNaN(m) || isNaN(s) || m < 0 || m > 20 || s < 0 || s > 59) {
+    alert("Valores no válidos.");
+    return;
+  }
+
+  state.timer.running = false;
+  clearInterval(timerInterval);
+  state.timer.secondsLeft = (m * 60) + s;
+  save();
+  updateTimerDisplay();
+}
+
+function switchPeriod() {
+  state.timer.running = false;
+  clearInterval(timerInterval);
+  state.timer.period = state.timer.period === 1 ? 2 : 1;
+  state.timer.secondsLeft = TOTAL_PERIOD_SECONDS;
+  save();
+  render();
+}
+
+function toggleTimeout(team, periodNum) {
+  const teamTimeouts = state.timeouts[team];
+  const currentTimeStr = `${periodNum}ªP (${formatTime(state.timer.secondsLeft)})`;
+  const teamName = team === 'home' ? 'Union Santa Coloma' : currentRivalName();
+
+  if (!teamTimeouts[periodNum]) {
+    teamTimeouts[periodNum] = currentTimeStr;
+    addEvent(team === 'home' ? 'home' : 'away', teamName, `⏱️ T.M. ${periodNum}ªP (${formatTime(state.timer.secondsLeft)})`);
+    save();
+    renderTimeoutsUI();
+  } else {
+    teamTimeouts[periodNum] = null;
+    state.events = state.events.filter(e => !(e.type.includes(`T.M. ${periodNum}ªP`) && e.player === teamName));
+    save();
+    renderTimeoutsUI();
+  }
+}
+
+function renderTimeoutsUI() {
+  const rivalName = currentRivalName();
+  const rivalTmLabel = document.getElementById("rivalTmLabel");
+  if (rivalTmLabel) rivalTmLabel.textContent = `T.M. ${rivalName.slice(0,6)}:`;
+
+  [1, 2].forEach(p => {
+    const btnHome = document.getElementById(`btnTimeoutHome${p}`);
+    if (btnHome) {
+      if (state.timeouts.home[p]) {
+        btnHome.className = "timeout-btn used";
+        btnHome.textContent = `${p}ªP (Usado)`;
+      } else {
+        btnHome.className = "timeout-btn";
+        btnHome.textContent = `${p}ªP (Disp.)`;
+      }
+    }
+
+    const btnRival = document.getElementById(`btnTimeoutRival${p}`);
+    if (btnRival) {
+      if (state.timeouts.rival[p]) {
+        btnRival.className = "timeout-btn used";
+        btnRival.textContent = `${p}ªP (Usado)`;
+      } else {
+        btnRival.className = "timeout-btn";
+        btnRival.textContent = `${p}ªP (Disp.)`;
+      }
+    }
+  });
+}
+
+function renderRivalSelect() {
+  const select = document.getElementById("rival");
+  if (!select) return;
+  const currentVal = state.match.rival || "";
+  select.innerHTML = '<option value="">Selecciona...</option>' + 
+    state.teamsList.map(t => `<option value="${esc(t)}"${t === currentVal ? ' selected' : ''}>${esc(t)}</option>`).join("");
+}
+
+function addNewRivalPrompt() {
+  const newRival = prompt("Introduce el nombre del nuevo rival:");
+  if (!newRival || !newRival.trim()) return;
+  const trimmed = newRival.trim();
+  if (!state.teamsList.includes(trimmed)) {
+    state.teamsList.push(trimmed);
+    state.teamsList.sort();
+  }
+  state.match.rival = trimmed;
+  save();
+  render();
+}
+
+function syncMatch() {
+  renderRivalSelect();
+  ["jornada", "rival", "fecha", "hora", "lugar", "arbitro1", "arbitro2", "mesa"].forEach(k => {
+    let e = document.getElementById(k);
+    if (e) {
+      if (k !== "rival") e.value = state.match[k] || "";
+      e.oninput = () => { state.match[k] = e.value; save(); render(); };
+      e.onchange = () => { state.match[k] = e.value; save(); render(); };
+    }
+  });
+}
+
+function addEvent(team, player, type) {
+  state.events.push({
+    period: state.timer.period,
+    time: formatTime(state.timer.secondsLeft),
+    team: team,
+    player: player,
+    type: type
+  });
+  save();
+  render();
+}
+
+function removeLatestEvent(team, player, type) {
+  for (let i = state.events.length - 1; i >= 0; i--) {
+    if (state.events[i].team === team && state.events[i].player === player && state.events[i].type === type) {
+      state.events.splice(i, 1);
+      break;
+    }
+  }
+  save();
+  render();
+}
+
+function modifyStat(playerIdx, statName, delta) {
+  const p = state.home[playerIdx];
+  const period = state.timer.period;
+  if (!p[statName]) p[statName] = { 1: 0, 2: 0 };
+  
+  if (delta > 0) {
+    if (statName === 'recuperaciones') {
+      let choice = prompt(`¿Cómo terminó la recuperación de ${p.name}?\n1 - Gol\n2 - Ocasión de gol\n(Deja en blanco o cancela si no acabó en ninguna)`);
+      if (choice) {
+        choice = choice.trim();
+        if (choice === '1' || choice.toLowerCase() === 'gol') {
+          let scorer = prompt(`¿Quién ha marcado el gol? (Por defecto: ${p.name})`, p.name);
+          scorer = scorer ? scorer.trim() : p.name;
+          addEvent('home', scorer, '⚽ Gol');
+        } else if (choice === '2' || choice.toLowerCase().includes('ocasion') || choice.toLowerCase().includes('ocasión')) {
+          let finisher = prompt(`¿Quién ha tenido la ocasión de gol? (Por defecto: ${p.name})`, p.name);
+          finisher = finisher ? finisher.trim() : p.name;
+          addEvent('home', finisher, 'Ocasión de gol (Recuperación)');
+        }
+      }
+    } else if (statName === 'perdidas') {
+      let choice = prompt(`¿Cómo terminó la pérdida de ${p.name} por parte del rival?\n1 - Gol del rival\n2 - Ocasión de gol del rival\n(Deja en blanco o cancela si no acabó en nada)`);
+      if (choice) {
+        choice = choice.trim();
+        if (choice === '1' || choice.toLowerCase() === 'gol') {
+          let rivalScorer = prompt(`¿Qué jugador o el rival ha marcado? (Por defecto: ${currentRivalName()})`, currentRivalName());
+          rivalScorer = rivalScorer ? rivalScorer.trim() : currentRivalName();
+          addEvent('away', rivalScorer, '⚽ Gol');
+        } else if (choice === '2' || choice.toLowerCase().includes('ocasion') || choice.toLowerCase().includes('ocasión')) {
+          let rivalFinisher = prompt(`¿Qué jugador rival ha tenido la ocasión? (Por defecto: ${currentRivalName()})`, currentRivalName());
+          rivalFinisher = rivalFinisher ? rivalFinisher.trim() : currentRivalName();
+          addEvent('away', rivalFinisher, 'Ocasión de gol (Pérdida)');
+        }
+      }
+    }
+  }
+
+  p[statName][period] = Math.max(0, p[statName][period] + delta);
+  save();
+  render();
+}
+
+function promptSetStat(playerIdx, statName) {
+  const p = state.home[playerIdx];
+  const period = state.timer.period;
+  if (!p[statName]) p[statName] = { 1: 0, 2: 0 };
+
+  const currentVal = p[statName][period];
+  const input = prompt(`Modificar ${statName === 'recuperaciones' ? 'Recuperaciones' : 'Pérdidas'} (${period}ª Parte) para ${p.name}:\nIntroduce el nuevo valor total:`, currentVal);
+  
+  if (input !== null) {
+    const newVal = parseInt(input.trim(), 10);
+    if (!isNaN(newVal) && newVal >= 0) {
+      p[statName][period] = newVal;
+      save();
+      render();
+    } else {
+      alert("Introduce un número válido.");
+    }
+  }
+}
+
+function clearCourtHome() {
+  state.home.forEach(p => p.onCourt = false);
+  save();
+  render();
+}
+
+function setAllHome(val) {
+  state.home.forEach(p => p.conv = val);
+  save();
+  render();
+}
+
+function addNewPlayerPrompt() {
+  const name = prompt("Nombre del nuevo jugador:");
+  if (!name || !name.trim()) return;
+  const num = prompt("Dorsal:") || "";
+  const pos = prompt("Posición (ej. POR, ALA):") || "ALA";
+  state.home.push({
+    name: name.trim(), pos: pos.trim(), num: num.trim(),
+    ...blankHome()
+  });
+  save();
+  render();
+}
+
+function showTab(tabId, btn) {
+  document.querySelectorAll('.tabpane').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.tabbtn').forEach(b => b.classList.remove('active'));
+  document.getElementById(tabId).classList.add('active');
+  if (btn) btn.classList.add('active');
+}
+
+function jumpToTab(tabId) {
+  const btn = document.getElementById(`tabBtn-${tabId}`);
+  showTab(tabId, btn);
+}
+
+function renderLiveLists() {
+  const homeList = document.getElementById("homeLiveList");
+  if (!homeList) return;
+
+  const period = state.timer.period;
+
+  let convPlayers = state.home
+    .map((p, originalIndex) => ({ ...p, originalIndex }))
+    .filter(p => p.conv);
+
+  convPlayers.sort((a, b) => {
+    if (a.onCourt && !b.onCourt) return -1;
+    if (!a.onCourt && b.onCourt) return 1;
+    return 0;
+  });
+
+  homeList.innerHTML = convPlayers.map((p) => {
+    const realIdx = p.originalIndex;
+    const isGk = p.pos.includes("POR");
+    const courtClass = p.onCourt ? (isGk ? 'on-court-gk' : 'on-court-field') : '';
+    const courtLabel = p.onCourt ? (isGk ? '🟢 POR' : '🔵 Pista') : '⚪ Banc.';
+    const courtBtnClass = p.onCourt ? 'success' : '';
+
+    const recVal = (p.recuperaciones && p.recuperaciones[period]) || 0;
+    const perVal = (p.perdidas && p.perdidas[period]) || 0;
+
+    const totalSeconds = (p.p1Seconds || 0) + (p.p2Seconds || 0);
+    return `
+      <div class="player-list-item ${courtClass}">
+        <div class="player-list-info">
+          <button class="${courtBtnClass}" style="padding:4px 8px; font-size:11px;" onclick="toggleCourt(${realIdx})">${courtLabel}</button>
+          <strong>#${esc(p.num)}</strong>
+          <span>${esc(p.name)}</span>
+          <span style="font-size:10px; color:var(--muted)">(${esc(p.pos)})</span>
+          <span style="font-size:11px; font-family:monospace; background:#e2e8f0; padding:2px 6px; border-radius:4px; font-weight:bold;">⏱ ${formatTime(totalSeconds)}</span>
+        </div>
+        <div class="player-list-controls">
+          <div class="stat-btn-group">
+            <button class="primary btn-stat" onclick="addEvent('home', '${esc(p.name)}', '⚽ Gol')">+⚽</button>
+            <button class="danger btn-stat" onclick="removeLatestEvent('home', '${esc(p.name)}', '⚽ Gol')">-⚽</button>
+            <span class="stat-counter">${countPlayerEvents(p.name, '⚽ Gol')}</span>
+          </div>
+          <div class="stat-btn-group">
+            <button class="warning btn-stat" onclick="addEvent('home', '${esc(p.name)}', '🟨 Amarilla')">+🟨</button>
+            <button class="danger btn-stat" onclick="removeLatestEvent('home', '${esc(p.name)}', '🟨 Amarilla')">-🟨</button>
+            <span class="stat-counter">${countPlayerEvents(p.name, '🟨 Amarilla')}</span>
+          </div>
+          <div class="stat-btn-group">
+            <button class="danger btn-stat" onclick="addEvent('home', '${esc(p.name)}', '🟥 Roja')">+🟥</button>
+            <button class="danger btn-stat" onclick="removeLatestEvent('home', '${esc(p.name)}', '🟥 Roja')">-🟥</button>
+            <span class="stat-counter">${countPlayerEvents(p.name, '🟥 Roja')}</span>
+          </div>
+          <div class="stat-btn-group">
+            <button class="success btn-stat" onclick="modifyStat(${realIdx}, 'recuperaciones', 1)">+REC</button>
+            <span class="stat-counter" onclick="promptSetStat(${realIdx}, 'recuperaciones')" title="Haz clic para modificar directamente">${recVal}</span>
+          </div>
+          <div class="stat-btn-group">
+            <button class="warning btn-stat" onclick="modifyStat(${realIdx}, 'perdidas', 1)">+PER</button>
+            <span class="stat-counter" onclick="promptSetStat(${realIdx}, 'perdidas')" title="Haz clic para modificar directamente">${perVal}</span>
+          </div>
+        </div>
+      </div>
+    `;
+  }).join("");
+}
+
+function toggleCourt(realIdx) {
+  state.home[realIdx].onCourt = !state.home[realIdx].onCourt;
+  save();
+  render();
+}
+
+function countPlayerEvents(playerName, type) {
+  return state.events.filter(e => e.player === playerName && e.type === type).length;
+}
+
+function renderRosterEdit() {
+  const container = document.getElementById("homeRosterEdit");
+  const countSpan = document.getElementById("homeCount");
+  if (!container) return;
+
+  const convCount = state.home.filter(p => p.conv).length;
+  if (countSpan) countSpan.textContent = `Convocados: ${convCount} / ${state.home.length}`;
+
+  container.innerHTML = state.home.map((p, idx) => `
+    <div class="roster-row-home">
+      <input type="text" value="${esc(p.num)}" onchange="updateHomePlayer(${idx}, 'num', this.value)" placeholder="#">
+      <input type="text" value="${esc(p.name)}" onchange="updateHomePlayer(${idx}, 'name', this.value)" placeholder="Nombre">
+      <input type="text" value="${esc(p.pos)}" onchange="updateHomePlayer(${idx}, 'pos', this.value)" placeholder="Pos">
+      <label style="display:flex; align-items:center; gap:4px; font-size:11px; cursor:pointer;">
+        <input type="checkbox" ${p.conv ? 'checked' : ''} onchange="updateHomePlayer(${idx}, 'conv', this.checked)" style="width:auto; margin:0;"> Conv.
+      </label>
+      <button class="danger" style="padding:4px 6px; font-size:11px;" onclick="removeHomePlayer(${idx})">X</button>
+    </div>
+  `).join("");
+}
+
+function updateHomePlayer(idx, field, val) {
+  state.home[idx][field] = val;
+  save();
+  render();
+}
+
+function removeHomePlayer(idx) {
+  state.home.splice(idx, 1);
+  save();
+  render();
+}
+
+function renderEventsLog() {
+  const box = document.getElementById("eventsLogBox");
+  if (!box) return;
+
+  if (state.events.length === 0) {
+    box.innerHTML = '<div class="notice" style="text-align:center; padding:10px;">Sin incidencias registradas</div>';
+    return;
+  }
+
+  box.innerHTML = state.events.map((ev, idx) => `
+    <div class="log-item">
+      <div>
+        <span style="font-family:monospace; font-weight:700; color:var(--blue);">[${ev.period}ª - ${ev.time}]</span>
+        <strong>${esc(ev.player)}</strong> (${esc(ev.team)}): <span style="font-weight:700;">${esc(ev.type)}</span>
+      </div>
+      <button class="danger" style="padding:2px 6px; font-size:10px;" onclick="removeEvent(${idx})">X</button>
+    </div>
+  `).join("");
+}
+
+function removeEvent(idx) {
+  state.events.splice(idx, 1);
+  save();
+  render();
+}
+
+function renderScoresAndFouls() {
+  const homeGoals = state.events.filter(e => e.team === 'home' && e.type === '⚽ Gol').length;
+  const rivalName = currentRivalName();
+  const rivalGoals = state.events.filter(e => e.team === 'away' && e.type === '⚽ Gol').length;
+  const isFuera = state.match.lugar === 'Fuera';
+
+  if (isFuera) {
+    document.getElementById("stickyScore").textContent = `${rivalGoals} — ${homeGoals}`;
+    document.getElementById("mainScoreContainer").innerHTML = `
+      <div style="font-size:16px; font-weight:800; text-align:center;">
+        <span style="color:var(--red);">${esc(rivalName)}</span> <span style="font-size:28px; color:var(--text);">${rivalGoals}</span>
+        <span style="margin:0 8px; color:var(--muted);">—</span>
+        <span style="font-size:28px; color:var(--text);">${homeGoals}</span> <span style="color:var(--blue);">Union Santa Coloma (R)</span>
+      </div>
+    `;
+  } else {
+    document.getElementById("stickyScore").textContent = `${homeGoals} — ${rivalGoals}`;
+    document.getElementById("mainScoreContainer").innerHTML = `
+      <div style="font-size:16px; font-weight:800; text-align:center;">
+        <span style="color:var(--blue);">Union Santa Coloma</span> <span style="font-size:28px; color:var(--text);">${homeGoals}</span>
+        <span style="margin:0 8px; color:var(--muted);">—</span>
+        <span style="font-size:28px; color:var(--text);">${rivalGoals}</span> <span style="color:var(--red);">${esc(rivalName)}</span>
+      </div>
+    `;
+  }
+
+  const homeFouls = state.events.filter(e => e.team === 'home' && e.type === '🟨 Falta').length;
+  const rivalFouls = state.events.filter(e => e.team === 'away' && e.type === '🟨 Falta').length;
+
+  const homeCountElem = document.getElementById("homeFoulsCount");
+  const rivalCountElem = document.getElementById("rivalFoulsCount");
+  const homeBadge = document.getElementById("homeFoulsBadge");
+  const rivalBadge = document.getElementById("rivalFoulsBadge");
+  const rivalLabel = document.getElementById("rivalFoulsLabel");
+  const rivalPanelTitle = document.getElementById("rivalPanelTitle");
+
+  if (homeCountElem) homeCountElem.textContent = homeFouls;
+  if (rivalCountElem) rivalCountElem.textContent = rivalFouls;
+  if (rivalLabel) rivalLabel.textContent = `${rivalName.toUpperCase()}:`;
+  if (rivalPanelTitle) rivalPanelTitle.textContent = `🔴 ${rivalName}`;
+
+  if (homeBadge) {
+    if (homeFouls >= 5) homeBadge.className = "foul-badge danger-fouls";
+    else homeBadge.className = "foul-badge";
+  }
+  if (rivalBadge) {
+    if (rivalFouls >= 5) rivalBadge.className = "foul-badge danger-fouls";
+    else rivalBadge.className = "foul-badge";
+  }
+}
+
+function renderTacticalDropdowns() {
+  const ownSelect = document.getElementById("own-player-finishes");
+  const rivalSelect = document.getElementById("rival-player-finishes");
+  if (!ownSelect || !rivalSelect) return;
+
+  const options = '<option value="">Seleccione...</option>' + 
+    state.home.map(p => `<option value="${esc(p.name)}">${esc(p.num)} - ${esc(p.name)}</option>`).join("");
+
+  ownSelect.innerHTML = options;
+  rivalSelect.innerHTML = options;
+}
+
+function registerTacticalAction(type) {
+  const finType = document.getElementById(`${type}-finishing-type`).value;
+  const origin = document.getElementById(`${type}-action-origin`).value;
+  const player = document.getElementById(`${type}-player-finishes`).value;
+
+  if (!finType || !origin || !player) {
+    alert("Por favor, selecciona todos los campos tácticos.");
+    return;
+  }
+
+  state.tacticalActions[type].push({
+    period: state.timer.period,
+    time: formatTime(state.timer.secondsLeft),
+    finishingType: finType,
+    origin: origin,
+    player: player
+  });
+
+  if (finType === "Gol") {
+    const teamKey = type === 'own' ? 'home' : 'away';
+    addEvent(teamKey, player, '⚽ Gol');
+  } else {
+    save();
+    render();
+  }
+
+  alert("¡Acción táctica registrada con éxito!");
+}
+
+function showFinalSummary() {
+  const summaryDiv = document.getElementById("summary");
+  if (!summaryDiv) return;
+
+  const homeGoals = state.events.filter(e => e.team === 'home' && e.type === '⚽ Gol').length;
+  const rivalGoals = state.events.filter(e => e.team === 'away' && e.type === '⚽ Gol').length;
+
+  summaryDiv.innerHTML = `
+    <div class="summary-box">
+      <div class="summary-title">Resultado Final: Union Santa Coloma ${homeGoals} — ${rivalGoals} ${esc(currentRivalName())}</div>
+      <div>Jornada: ${esc(state.match.jornada)} | Lugar: ${esc(state.match.lugar)} | Fecha: ${esc(state.match.fecha)}</div>
+    </div>
+  `;
+}
+
+function fallbackTextExport(title) {
+  const homeGoals = state.events.filter(e => e.team === 'home' && e.type === '⚽ Gol').length;
+  const rivalGoals = state.events.filter(e => e.team === 'away' && e.type === '⚽ Gol').length;
+  
+  let text = `=== ${title} ===\n`;
+  text += `Rival: ${currentRivalName()} | Jornada: ${state.match.jornada} | Fecha: ${state.match.fecha}\n`;
+  text += `Resultado: Union Santa Coloma ${homeGoals} - ${rivalGoals} ${currentRivalName()}\n\n`;
+  text += `--- JUGADORES CONVOCADOS Y ESTADÍSTICAS ---\n`;
+  
+  state.home.filter(p => p.conv).forEach(p => {
+    const rec = ((p.recuperaciones?.[1] || 0) + (p.recuperaciones?.[2] || 0));
+    const per = ((p.perdidas?.[1] || 0) + (p.perdidas?.[2] || 0));
+    text += `#${p.num} ${p.name} (${p.pos}) -> Rec: ${rec} | Per: ${per}\n`;
+  });
+
+  text += `\n--- INCIDENCIAS ---\n`;
+  state.events.forEach(ev => {
+    text += `[${ev.period}ª - ${ev.time}] ${ev.player} (${ev.team}): ${ev.type}\n`;
+  });
+
+  const blob = new Blob([text], { type: 'text/plain;charset=utf-8' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = `Union_Santa_Coloma_${currentRivalName().replace(/\s+/g, '_')}_Resumen.txt`;
+  a.click();
+}
+
+function finishMatchExcel() {
+  if (typeof XLSX === 'undefined') {
+    alert("No hay conexión a internet disponible para cargar la herramienta de Excel. Se generará un informe de texto detallado de respaldo.");
+    fallbackTextExport("INFORME EXCEL (MODO OFFLINE)");
+    return;
+  }
+
+  const homeGoals = state.events.filter(e => e.team === 'home' && e.type === '⚽ Gol').length;
+  const rivalGoals = state.events.filter(e => e.team === 'away' && e.type === '⚽ Gol').length;
+  
+  const wb = XLSX.utils.book_new();
+  const isFuera = state.match.lugar === 'Fuera';
+  const scoreStr = isFuera ? `${currentRivalName()} ${rivalGoals} — ${homeGoals} Union Santa Coloma` : `Union Santa Coloma ${homeGoals} — ${rivalGoals} ${currentRivalName()}`;
+
+  const summaryData = [
+    ["UNION SANTA COLOMA - INFORME DE PARTIDO"],
+    ["Jornada:", state.match.jornada, "Rival:", currentRivalName()],
+    ["Fecha:", state.match.fecha, "Lugar:", state.match.lugar],
+    ["Resultado Final:", scoreStr],
+    [],
+    ["ESTADÍSTICAS DE JUGADORES"],
+    ["Dorsal", "Jugador", "Posición", "Conv.", "P1 Seg", "P2 Seg", "Recuperaciones (P1+P2)", "Pérdidas (P1+P2)"]
+  ];
+  
+  state.home.forEach(p => {
+    const rec1 = (p.recuperaciones && p.recuperaciones[1]) || 0;
+    const rec2 = (p.recuperaciones && p.recuperaciones[2]) || 0;
+    const per1 = (p.perdidas && p.perdidas[1]) || 0;
+    const per2 = (p.perdidas && p.perdidas[2]) || 0;
+    summaryData.push([
+      p.num, p.name, p.pos, p.conv ? "Sí" : "No", 
+      p.p1Seconds, p.p2Seconds, 
+      rec1 + rec2, per1 + per2
+    ]);
+  });
+  
+  summaryData.push([]);
+  summaryData.push(["INCIDENCIAS DEL PARTIDO"]);
+  summaryData.push(["Periodo", "Tiempo", "Equipo", "Jugador / Protagonista", "Tipo de Incidencia"]);
+  state.events.forEach(ev => {
+    summaryData.push([
+      `${ev.period}ª Parte`, ev.time, ev.team === 'home' ? 'Union Santa Coloma' : currentRivalName(), ev.player, ev.type
+    ]);
+  });
+
+  const ws = XLSX.utils.aoa_to_sheet(summaryData);
+  XLSX.utils.book_append_sheet(wb, ws, "Resumen Partido");
+  
+  const fileName = `Union_Santa_Coloma_${currentRivalName().replace(/\s+/g, '_')}_Informe.xlsx`;
+  XLSX.writeFile(wb, fileName);
+}
+
+function finishMatchPDF() {
+  if (typeof html2pdf === 'undefined') {
+    alert("No hay conexión a internet disponible para cargar la herramienta de PDF. Se generará un informe de texto detallado de respaldo.");
+    fallbackTextExport("INFORME PDF (MODO OFFLINE)");
+    return;
+  }
+
+  const homeGoals = state.events.filter(e => e.team === 'home' && e.type === '⚽ Gol').length;
+  const rivalGoals = state.events.filter(e => e.team === 'away' && e.type === '⚽ Gol').length;
+  
+  const element = document.createElement('div');
+  element.style.padding = '20px';
+  element.style.fontFamily = 'system-ui, sans-serif';
+  element.style.color = '#0f172a';
+  element.style.background = '#ffffff';
+  
+  let playersHtml = state.home.filter(p => p.conv).map(p => {
+    const rec1 = (p.recuperaciones && p.recuperaciones[1]) || 0;
+    const rec2 = (p.recuperaciones && p.recuperaciones[2]) || 0;
+    const per1 = (p.perdidas && p.perdidas[1]) || 0;
+    const per2 = (p.perdidas && p.perdidas[2]) || 0;
+    return `<tr>
+      <td style="padding:6px; border-bottom:1px solid #e2e8f0; text-align:center;">#${esc(p.num)}</td>
+      <td style="padding:6px; border-bottom:1px solid #e2e8f0;">${esc(p.name)}</td>
+      <td style="padding:6px; border-bottom:1px solid #e2e8f0; text-align:center;">${esc(p.pos)}</td>
+      <td style="padding:6px; border-bottom:1px solid #e2e8f0; text-align:center; color:#10b981; font-weight:bold;">${rec1 + rec2}</td>
+      <td style="padding:6px; border-bottom:1px solid #e2e8f0; text-align:center; color:#ef4444; font-weight:bold;">${per1 + per2}</td>
+    </tr>`;
+  }).join('');
+  
+  let eventsHtml = state.events.map(ev => `
+    <tr>
+      <td style="padding:4px 6px; border-bottom:1px solid #e2e8f0; text-align:center;">${ev.period}ª - ${ev.time}</td>
+      <td style="padding:4px 6px; border-bottom:1px solid #e2e8f0;">${esc(ev.player)} (${ev.team === 'home' ? 'Union Santa Coloma' : currentRivalName()})</td>
+      <td style="padding:4px 6px; border-bottom:1px solid #e2e8f0; font-weight:bold;">${esc(ev.type)}</td>
+    </tr>
+  `).join('');
+
+  element.innerHTML = `
+    <div style="text-align:center; margin-bottom:20px; border-bottom:3px solid #1d4ed8; padding-bottom:10px;">
+      <h1 style="color:#1d4ed8; margin:0; font-size:22px;">UNION SANTA COLOMA — INFORME TÁCTICO Y DE PARTIDO</h1>
+      <p style="margin:4px 0 0; color:#64748b; font-size:13px;">Jornada: ${esc(state.match.jornada)} | Rival: ${esc(currentRivalName())} | Fecha: ${esc(state.match.fecha)}</p>
+      <div style="margin-top:10px; font-size:20px; font-weight:900; background:#f1f5f9; padding:8px; border-radius:6px; display:inline-block;">
+        Resultado Final: ${state.match.lugar === 'Fuera' ? `${esc(currentRivalName())} <span style="color:#ef4444;">${rivalGoals}</span> — <span style="color:#1d4ed8;">${homeGoals}</span> Union Santa Coloma` : `Union Santa Coloma <span style="color:#1d4ed8;">${homeGoals}</span> — <span style="color:#ef4444;">${rivalGoals}</span>${esc(currentRivalName())}`}
+      </div>
+    </div>
+    
+    <h3 style="color:#1d4ed8; font-size:15px; margin-bottom:6px;">📊 Rendimiento de Jugadores (Recuperaciones y Pérdidas)</h3>
+    <table style="width:100%; border-collapse:collapse; font-size:12px; margin-bottom:20px;">
+      <thead>
+        <tr style="background:#1e293b; color:#ffffff;">
+          <th style="padding:8px; text-align:center;">Dorsal</th>
+          <th style="padding:8px; text-align:left;">Jugador</th>
+          <th style="padding:8px; text-align:center;">Posición</th>
+          <th style="padding:8px; text-align:center;">Recuperaciones</th>
+          <th style="padding:8px; text-align:center;">Pérdidas</th>
+        </tr>
+      </thead>
+      <tbody>
+        ${playersHtml}
+      </tbody>
+    </table>
+
+    <h3 style="color:#1d4ed8; font-size:15px; margin-bottom:6px;">📋 Cronología de Incidencias</h3>
+    <table style="width:100%; border-collapse:collapse; font-size:11px;">
+      <thead>
+        <tr style="background:#334155; color:#ffffff;">
+          <th style="padding:6px; text-align:center;">Tiempo</th>
+          <th style="padding:6px; text-align:left;">Protagonista</th>
+          <th style="padding:6px; text-align:left;">Incidencia</th>
+        </tr>
+      </thead>
+      <tbody>
+        ${eventsHtml || '<tr><td colspan="3" style="text-align:center; padding:10px; color:#64748b;">Sin incidencias registradas</td></tr>'}
+      </tbody>
+    </table>
+  `;
+
+  const opt = {
+    margin:       10,
+    filename:     `Union_Santa_Coloma_${currentRivalName().replace(/\s+/g, '_')}_Informe.pdf`,
+    image:        { type: 'jpeg', quality: 0.98 },
+    html2canvas:  { scale: 2, useCORS: true },
+    jsPDF:        { unit: 'mm', format: 'a4', orientation: 'portrait' }
+  };
+
+  html2pdf().from(element).set(opt).save();
+}
+
+function newMatch() {
+  if (confirm("¿Seguro que deseas reiniciar los datos del partido?")) {
+    localStorage.removeItem("unionSantaColomaProV1");
+    location.reload();
+  }
+}
+
+function render() {
+  save();
+  updateTimerDisplay();
+  renderTimeoutsUI();
+  renderLiveLists();
+  renderRosterEdit();
+  renderEventsLog();
+  renderScoresAndFouls();
+  renderTacticalDropdowns();
+}
+
+window.onload = function() {
+  normalizeState();
+  syncMatch();
+  render();
+};
+</script>
+</body>
+</html>
