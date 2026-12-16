@@ -61,7 +61,6 @@ type PeriodFilter = 0 | 1 | 2;
         </g>
       }
       </g>
-      <text x="39.4" y="-.35" class="tag" text-anchor="end">Ataque →</text>
     </svg>
 
     <div class="foot">
@@ -107,7 +106,6 @@ type PeriodFilter = 0 | 1 | 2;
     .own-goal { stroke: #94a3b8; }
     .floor { fill: #e8f0e9; }
     .own { fill: #f1f5f1; }
-    .tag { font-size: .9px; fill: var(--muted); font-weight: 700; }
     .spot { fill: #94a3b8; }
     .shot { cursor: pointer; }
     .shot.last use { animation: pop .3s ease-out; transform-box: fill-box; transform-origin: center; }

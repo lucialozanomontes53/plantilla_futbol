@@ -212,7 +212,7 @@ function drawShotMap(doc: JsPDF, x0: number, y0: number, width: number, shots: S
   const P = (pt: Pt): [number, number] => { const [X, Y] = toLandscape(pt); return [x0 + X * k, y0 + 6 + Y * k]; };
   const goals = shots.filter((s) => s.result === 'gol').length;
   doc.setFont('helvetica', 'normal').setFontSize(10).setTextColor(100, 116, 139);
-  doc.text(`${shots.length} tiros · ${goals} goles · ataque hacia la derecha`, x0 + width / 2, y0, { align: 'center' });
+  doc.text(`${shots.length} tiros · ${goals} goles`, x0 + width / 2, y0, { align: 'center' });
   doc.setFillColor(232, 240, 233).rect(x0, y0 + 6, width, COURT.width * k, 'F');
   doc.setDrawColor(148, 163, 184).setLineWidth(0.3);
   for (const line of [...COURT_LINES, GOAL, OWN_GOAL]) {
