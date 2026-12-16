@@ -86,3 +86,15 @@ button.sm { min-height: 34px; padding: 6px 10px; font-size: 13px; }
 .row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
 .muted { color: var(--muted); font-size: 13px; }
 .mono { font-family: ui-monospace, 'SF Mono', Menlo, monospace; font-variant-numeric: tabular-nums; }
+
+/* iOS/Android: los campos de fecha y hora tienen un ancho mínimo propio y se salían de la tarjeta */
+input[type='date'], input[type='time'] {
+  -webkit-appearance: none;
+  appearance: none;
+  display: block;
+  min-width: 0;
+  max-width: 100%;
+  text-align: left;
+}
+input[type='date']::-webkit-date-and-time-value, input[type='time']::-webkit-date-and-time-value { text-align: left; }
+* { min-width: 0; }
