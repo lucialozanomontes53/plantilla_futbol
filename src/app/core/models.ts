@@ -60,7 +60,7 @@ export interface TacticalAction {
   player: string;
 }
 
-export type ShotResult = 'gol' | 'puerta' | 'fuera' | 'bloqueado';
+export type ShotResult = 'gol' | 'puerta';
 
 /**
  * Tiro a portería. La posición se guarda en metros sobre la media pista atacada:

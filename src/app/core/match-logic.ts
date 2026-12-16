@@ -122,7 +122,7 @@ export function normalizeState(raw: unknown): MatchState {
       own: Array.isArray(ta?.own) ? ta.own : [],
       rival: Array.isArray(ta?.rival) ? ta.rival : [],
     },
-    shots: Array.isArray(s.shots) ? (s.shots as Shot[]) : [],
+    shots: Array.isArray(s.shots) ? (s.shots as Shot[]).filter((x) => x.result === 'gol' || x.result === 'puerta') : [],
   };
 }
 

@@ -5,7 +5,7 @@ import { Directory, Filesystem } from '@capacitor/filesystem';
 import { Share } from '@capacitor/share';
 import { EV, HOME_NAME } from './constants';
 import { countEvents, fileSafe, rivalName, scoreLine, shotDistance, totalStat } from './match-logic';
-import { COURT_LINES, COURT_SPOTS, GOAL, Pt } from './court';
+import { COURT_LINES, COURT_SPOTS, GOAL, OWN_GOAL, Pt, toLandscape } from './court';
 import { COURT, SHOT_RESULTS } from './constants';
 import type { jsPDF as JsPDF } from 'jspdf';
 import { Shot } from './models';
@@ -57,8 +57,8 @@ export class ExportService {
       [],
       ['MAPA DE TIROS (x = ancho 0-20 m desde la izquierda, y = distancia a la línea de gol)'],
       ['Equipo', 'Periodo', 'Tiempo', 'Jugador', 'Resultado', 'x (m)', 'y (m)', 'Distancia (m)'],
-      ...s.shots.map((sh): Row => [
-        sh.team === 'home' ? HOME_NAME : rival, `${sh.period}ª Parte`, sh.time, sh.player,
+      ...s.shots.filter((sh) => sh.team === 'home').map((sh): Row => [
+        HOME_NAME, `${sh.period}ª Parte`, sh.time, sh.player,
         shotLabel(sh.result), sh.x, sh.y, shotDistance(sh),
       ]),
     ];
@@ -135,17 +135,17 @@ export class ExportService {
       });
     }
 
-    if (s.shots.length) {
+    const ownShots = s.shots.filter((x) => x.team === 'home');
+    if (ownShots.length) {
       doc.addPage();
-      doc.setFont('helvetica', 'bold').setFontSize(14).setTextColor(...blue).text('Mapa de tiros', 105, 16, { align: 'center' });
-      drawShotMap(doc, 12, 28, 88, s.shots.filter((x) => x.team === 'home'), HOME_NAME);
-      drawShotMap(doc, 110, 28, 88, s.shots.filter((x) => x.team === 'away'), rival);
+      doc.setFont('helvetica', 'bold').setFontSize(14).setTextColor(...blue).text('Mapa de tiros · Union Santa Coloma', 105, 16, { align: 'center' });
+      drawShotMap(doc, 12, 28, 186, ownShots);
       // Leyenda
-      let lx = 40;
+      let lx = 80;
       doc.setFont('helvetica', 'normal').setFontSize(9).setTextColor(15, 23, 42);
       for (const r of SHOT_RESULTS) {
-        drawMarker(doc, r.value, lx, 150, 1.6);
-        doc.text(r.label, lx + 3, 151.2);
+        drawMarker(doc, r.value, lx, 132, 1.6);
+        doc.text(r.label, lx + 3, 133.2);
         lx += 32;
       }
     }
@@ -201,28 +201,21 @@ function drawMarker(doc: JsPDF, result: Shot['result'], x: number, y: number, r:
   doc.setLineWidth(0.4);
   if (result === 'gol') {
     doc.setFillColor(16, 185, 129).setDrawColor(255, 255, 255).circle(x, y, r, 'FD');
-  } else if (result === 'puerta') {
-    doc.setFillColor(255, 255, 255).setDrawColor(29, 78, 216).setLineWidth(0.6).circle(x, y, r * 0.9, 'FD');
-  } else if (result === 'fuera') {
-    doc.setDrawColor(100, 116, 139).setLineWidth(0.6);
-    doc.line(x - r * 0.75, y - r * 0.75, x + r * 0.75, y + r * 0.75);
-    doc.line(x + r * 0.75, y - r * 0.75, x - r * 0.75, y + r * 0.75);
   } else {
-    doc.setFillColor(245, 158, 11).setDrawColor(255, 255, 255);
-    doc.triangle(x, y - r, x + r * 0.95, y + r * 0.75, x - r * 0.95, y + r * 0.75, 'FD');
+    doc.setFillColor(255, 255, 255).setDrawColor(29, 78, 216).setLineWidth(0.6).circle(x, y, r * 0.9, 'FD');
   }
 }
 
-/** Dibuja media pista con los tiros de un equipo. (x0, y0) = esquina superior izquierda, ancho en mm. */
-function drawShotMap(doc: JsPDF, x0: number, y0: number, width: number, shots: Shot[], title: string): void {
-  const k = width / COURT.width;
-  const P = ([x, y]: Pt): [number, number] => [x0 + x * k, y0 + 6 + y * k];
-  doc.setFont('helvetica', 'bold').setFontSize(10).setTextColor(15, 23, 42);
+/** Dibuja la pista completa en horizontal (portería atacada a la derecha) con los tiros. */
+function drawShotMap(doc: JsPDF, x0: number, y0: number, width: number, shots: Shot[]): void {
+  const k = width / COURT.length;
+  const P = (pt: Pt): [number, number] => { const [X, Y] = toLandscape(pt); return [x0 + X * k, y0 + 6 + Y * k]; };
   const goals = shots.filter((s) => s.result === 'gol').length;
-  doc.text(`${title} · ${shots.length} tiros · ${goals} goles`, x0 + width / 2, y0, { align: 'center' });
-  doc.setFillColor(240, 245, 240).rect(x0, y0 + 6, width, COURT.length * k, 'F');
+  doc.setFont('helvetica', 'normal').setFontSize(10).setTextColor(100, 116, 139);
+  doc.text(`${shots.length} tiros · ${goals} goles · ataque hacia la derecha`, x0 + width / 2, y0, { align: 'center' });
+  doc.setFillColor(232, 240, 233).rect(x0, y0 + 6, width, COURT.width * k, 'F');
   doc.setDrawColor(148, 163, 184).setLineWidth(0.3);
-  for (const line of [...COURT_LINES, GOAL]) {
+  for (const line of [...COURT_LINES, GOAL, OWN_GOAL]) {
     for (let i = 1; i < line.length; i++) {
       const [ax, ay] = P(line[i - 1]);
       const [bx, by] = P(line[i]);
@@ -231,5 +224,5 @@ function drawShotMap(doc: JsPDF, x0: number, y0: number, width: number, shots: S
   }
   doc.setFillColor(148, 163, 184);
   for (const sp of COURT_SPOTS) { const [sx, sy] = P(sp); doc.circle(sx, sy, 0.4, 'F'); }
-  for (const sh of shots) { const [sx, sy] = P([sh.x, sh.y]); drawMarker(doc, sh.result, sx, sy, 1.6); }
+  for (const sh of shots) { const [sx, sy] = P([sh.x, sh.y]); drawMarker(doc, sh.result, sx, sy, 1.8); }
 }
